@@ -1,0 +1,89 @@
+name: Release Grocery Bird
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v0.1.0)'
+        required: true
+        default: 'v0.1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies and build
+        run: |
+          npm ci
+          npm run typecheck
+          npx vite build --base=./
+
+      - name: Package GroceryBird-Portable.zip and update.json
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          mkdir -p release/_stage/Game
+          cp -r dist/* release/_stage/Game/
+
+          (cd release/_stage && zip -rq ../GroceryBird-Portable.zip .)
+          if [ -f grocery-bird.jpg ]; then
+            cp grocery-bird.jpg release/grocery-bird.jpg
+          fi
+
+          VERSION="${RELEASE_TAG#v}"
+          SIZE=$(stat -c%s release/GroceryBird-Portable.zip)
+          HASH=$(sha1sum release/GroceryBird-Portable.zip | awk '{print $1}')
+          DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+          cat <<EOF > release/update.json
+          {
+            "format": 1,
+            "id": "grocery-bird",
+            "name": "Grocery Bird",
+            "version": "${VERSION}",
+            "date": "${DATE}",
+            "size": ${SIZE},
+            "notes": [
+              "3D third-person supermarket bird survival game built with Three.js, Vite, and TypeScript",
+              "Choose from Sparrow, Pigeon, Crow, or Seagull — fly through aisles and rafters, scavenge bakery treats, build a cozy hidden nest, charm nice shoppers, and dodge security guards trying to shoo you back into the winter blizzard"
+            ],
+            "download": "https://github.com/JohnTheKraken/grocery-bird/releases/download/${RELEASE_TAG}/GroceryBird-Portable.zip",
+            "hash": "${HASH}"
+          }
+          EOF
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          VERSION="${RELEASE_TAG#v}"
+          ASSETS=(release/GroceryBird-Portable.zip release/update.json)
+          if [ -f release/grocery-bird.jpg ]; then
+            ASSETS+=(release/grocery-bird.jpg)
+          fi
+
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "${ASSETS[@]}" --clobber
+          else
+            gh release create "$RELEASE_TAG" \
+              --title "Grocery Bird ${VERSION}" \
+              --notes "- Initial Kraken Games Studio release of Grocery Bird
+          - Installable and playable directly inside Kraken Launcher" \
+              "${ASSETS[@]}"
+          fi

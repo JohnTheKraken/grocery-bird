@@ -1,0 +1,260 @@
+import * as THREE from 'three';
+
+function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d')!;
+  return [c, ctx];
+}
+
+export interface StoreTextures {
+  floorTile: THREE.CanvasTexture;
+  shelfProducts: THREE.CanvasTexture;
+  shelfSnacks: THREE.CanvasTexture;
+  bakeryBrick: THREE.CanvasTexture;
+  deliCheck: THREE.CanvasTexture;
+  freezerGlass: THREE.CanvasTexture;
+  snowGround: THREE.CanvasTexture;
+  ceilingPanel: THREE.CanvasTexture;
+  woodCrate: THREE.CanvasTexture;
+  makeSignTexture: (title: string, subtitle: string, bg: string, accent: string) => THREE.CanvasTexture;
+}
+
+export function createStoreTextures(): StoreTextures {
+  // 1. Warm supermarket terrazzo/linoleum floor tiles
+  const [floorCanvas, fctx] = makeCanvas(256, 256);
+  fctx.fillStyle = '#e7dfd0';
+  fctx.fillRect(0, 0, 256, 256);
+  const tile = 64;
+  for (let y = 0; y < 4; y++) {
+    for (let x = 0; x < 4; x++) {
+      fctx.fillStyle = (x + y) % 2 === 0 ? '#ebe3d4' : '#dfd6c5';
+      fctx.fillRect(x * tile + 1, y * tile + 1, tile - 2, tile - 2);
+      // subtle terrazzo speckles
+      for (let i = 0; i < 12; i++) {
+        fctx.fillStyle = i % 2 === 0 ? 'rgba(180,165,140,0.28)' : 'rgba(255,255,255,0.35)';
+        const sx = x * tile + ((i * 29 + x * 13) % (tile - 6)) + 3;
+        const sy = y * tile + ((i * 19 + y * 17) % (tile - 6)) + 3;
+        fctx.fillRect(sx, sy, 3, 2);
+      }
+    }
+  }
+  const floorTile = new THREE.CanvasTexture(floorCanvas);
+  floorTile.wrapS = floorTile.wrapT = THREE.RepeatWrapping;
+  floorTile.repeat.set(22, 16);
+  floorTile.colorSpace = THREE.SRGBColorSpace;
+
+  // 2. Stocked grocery shelves (cereal boxes, cans, jars)
+  const makeShelfTex = (palette: string[]): THREE.CanvasTexture => {
+    const [c, ctx] = makeCanvas(512, 512);
+    ctx.fillStyle = '#2d3138';
+    ctx.fillRect(0, 0, 512, 512);
+    const rows = 5;
+    const rowH = 512 / rows;
+    for (let r = 0; r < rows; r++) {
+      const baseY = r * rowH;
+      // Backboard shadow
+      ctx.fillStyle = '#3c4049';
+      ctx.fillRect(0, baseY + 6, 512, rowH - 18);
+      // Products
+      let px = 6;
+      let idx = r * 7;
+      while (px < 500) {
+        const w = 22 + ((idx * 17) % 28);
+        const h = rowH - 28 - ((idx * 11) % 22);
+        const col = palette[idx % palette.length];
+        ctx.fillStyle = col;
+        ctx.fillRect(px, baseY + rowH - 14 - h, w, h);
+        // Product label stripe
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.fillRect(px + 3, baseY + rowH - 14 - h * 0.65, w - 6, Math.max(8, h * 0.28));
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        ctx.fillRect(px, baseY + rowH - 14 - h, w, 4);
+        px += w + 5;
+        idx++;
+      }
+      // Shelf lip & price tag rail
+      ctx.fillStyle = '#e8e4dc';
+      ctx.fillRect(0, baseY + rowH - 14, 512, 14);
+      ctx.fillStyle = '#f2c94c';
+      for (let tx = 14; tx < 490; tx += 62) {
+        ctx.fillRect(tx, baseY + rowH - 11, 24, 8);
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 1);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+
+  const shelfProducts = makeShelfTex([
+    '#d9483b',
+    '#2f80ed',
+    '#f2b705',
+    '#27ae60',
+    '#eb7824',
+    '#f0ede6',
+    '#b83256',
+  ]);
+  const shelfSnacks = makeShelfTex([
+    '#e85d04',
+    '#ffba08',
+    '#0077b6',
+    '#9d0208',
+    '#2a9d8f',
+    '#e76f51',
+    '#f4a261',
+  ]);
+
+  // 3. Warm bakery brick wall
+  const [brickC, bctx] = makeCanvas(256, 256);
+  bctx.fillStyle = '#c8b8a2';
+  bctx.fillRect(0, 0, 256, 256);
+  const bh = 32;
+  const bw = 64;
+  for (let row = 0; row < 8; row++) {
+    const off = (row % 2) * (bw / 2);
+    for (let col = -1; col < 5; col++) {
+      const shade = 145 + ((row * 17 + col * 29) % 30);
+      bctx.fillStyle = `rgb(${shade + 22}, ${Math.floor(shade * 0.54)}, ${Math.floor(shade * 0.38)})`;
+      bctx.fillRect(col * bw + off + 3, row * bh + 3, bw - 6, bh - 6);
+    }
+  }
+  const bakeryBrick = new THREE.CanvasTexture(brickC);
+  bakeryBrick.wrapS = bakeryBrick.wrapT = THREE.RepeatWrapping;
+  bakeryBrick.repeat.set(4, 2);
+  bakeryBrick.colorSpace = THREE.SRGBColorSpace;
+
+  // 4. Deli red/cream check
+  const [deliC, dctx] = makeCanvas(128, 128);
+  for (let y = 0; y < 4; y++) {
+    for (let x = 0; x < 4; x++) {
+      dctx.fillStyle = (x + y) % 2 === 0 ? '#b7372f' : '#f7efe3';
+      dctx.fillRect(x * 32, y * 32, 32, 32);
+    }
+  }
+  const deliCheck = new THREE.CanvasTexture(deliC);
+  deliCheck.wrapS = deliCheck.wrapT = THREE.RepeatWrapping;
+  deliCheck.repeat.set(8, 1);
+  deliCheck.colorSpace = THREE.SRGBColorSpace;
+
+  // 5. Frosted glass freezer doors
+  const [frzC, frctx] = makeCanvas(256, 256);
+  const grad = frctx.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, '#c8f1ff');
+  grad.addColorStop(0.5, '#9edcf5');
+  grad.addColorStop(1, '#79c2e3');
+  frctx.fillStyle = grad;
+  frctx.fillRect(0, 0, 256, 256);
+  // Frozen boxes inside
+  for (let r = 0; r < 4; r++) {
+    frctx.fillStyle = 'rgba(255,255,255,0.45)';
+    frctx.fillRect(14, 20 + r * 58, 228, 8);
+    for (let k = 0; k < 4; k++) {
+      frctx.fillStyle = k % 2 === 0 ? 'rgba(40,95,145,0.42)' : 'rgba(235,90,70,0.36)';
+      frctx.fillRect(22 + k * 54, 34 + r * 58, 42, 38);
+    }
+  }
+  // Door frame & handle
+  frctx.strokeStyle = '#d8e3ea';
+  frctx.lineWidth = 10;
+  frctx.strokeRect(5, 5, 246, 246);
+  frctx.fillStyle = '#5c7280';
+  frctx.fillRect(226, 94, 10, 68);
+  const freezerGlass = new THREE.CanvasTexture(frzC);
+  freezerGlass.wrapS = freezerGlass.wrapT = THREE.RepeatWrapping;
+  freezerGlass.repeat.set(4, 1);
+  freezerGlass.colorSpace = THREE.SRGBColorSpace;
+
+  // 6. Winter snow ground
+  const [snowC, sctx] = makeCanvas(256, 256);
+  sctx.fillStyle = '#dbe8f5';
+  sctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 160; i++) {
+    const x = (i * 53) % 256;
+    const y = (i * 97) % 256;
+    const r = 4 + (i % 14);
+    sctx.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,0.5)' : 'rgba(175,205,232,0.3)';
+    sctx.beginPath();
+    sctx.arc(x, y, r, 0, Math.PI * 2);
+    sctx.fill();
+  }
+  const snowGround = new THREE.CanvasTexture(snowC);
+  snowGround.wrapS = snowGround.wrapT = THREE.RepeatWrapping;
+  snowGround.repeat.set(14, 8);
+  snowGround.colorSpace = THREE.SRGBColorSpace;
+
+  // 7. Warehouse ceiling panel
+  const [ceilC, cctx] = makeCanvas(256, 256);
+  cctx.fillStyle = '#383d45';
+  cctx.fillRect(0, 0, 256, 256);
+  cctx.strokeStyle = '#2b2f36';
+  cctx.lineWidth = 4;
+  for (let x = 0; x <= 256; x += 32) {
+    cctx.beginPath();
+    cctx.moveTo(x, 0);
+    cctx.lineTo(x, 256);
+    cctx.stroke();
+  }
+  const ceilingPanel = new THREE.CanvasTexture(ceilC);
+  ceilingPanel.wrapS = ceilingPanel.wrapT = THREE.RepeatWrapping;
+  ceilingPanel.repeat.set(16, 12);
+  ceilingPanel.colorSpace = THREE.SRGBColorSpace;
+
+  // 8. Produce wood crate
+  const [woodC, wctx] = makeCanvas(128, 128);
+  wctx.fillStyle = '#9c6e44';
+  wctx.fillRect(0, 0, 128, 128);
+  for (let y = 0; y < 128; y += 26) {
+    wctx.fillStyle = y % 52 === 0 ? '#a8784b' : '#8e6239';
+    wctx.fillRect(0, y, 128, 22);
+    wctx.fillStyle = '#5a3b20';
+    wctx.fillRect(0, y + 22, 128, 4);
+  }
+  const woodCrate = new THREE.CanvasTexture(woodC);
+  woodCrate.colorSpace = THREE.SRGBColorSpace;
+
+  const makeSignTexture = (
+    title: string,
+    subtitle: string,
+    bg: string,
+    accent: string
+  ): THREE.CanvasTexture => {
+    const [c, ctx] = makeCanvas(512, 160);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 512, 160);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 10;
+    ctx.strokeRect(8, 8, 496, 144);
+    ctx.fillStyle = accent;
+    ctx.fillRect(8, 8, 496, 22);
+    ctx.fillStyle = '#fffdf7';
+    ctx.font = 'bold 54px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(title, 256, 76);
+    if (subtitle) {
+      ctx.fillStyle = accent;
+      ctx.font = '600 26px system-ui, -apple-system, sans-serif';
+      ctx.fillText(subtitle, 256, 126);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+
+  return {
+    floorTile,
+    shelfProducts,
+    shelfSnacks,
+    bakeryBrick,
+    deliCheck,
+    freezerGlass,
+    snowGround,
+    ceilingPanel,
+    woodCrate,
+    makeSignTexture,
+  };
+}
