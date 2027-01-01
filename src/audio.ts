@@ -16,7 +16,7 @@ export class BirdAudio {
       this.windGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
     }
     if (this.storeGain && this.ctx) {
-      this.storeGain.gain.setTargetAtTime(this.muted ? 0 : 0.025, this.ctx.currentTime, 0.1);
+      this.storeGain.gain.setTargetAtTime(this.muted ? 0 : 0.024, this.ctx.currentTime, 0.1);
     }
     return this.muted;
   }
@@ -35,7 +35,6 @@ export class BirdAudio {
 
   private setupAmbience(): void {
     if (!this.ctx) return;
-    // White noise buffer for soft wind & store HVAC hum
     const bufSize = this.ctx.sampleRate * 2;
     const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
     const data = buf.getChannelData(0);
@@ -43,7 +42,6 @@ export class BirdAudio {
       data[i] = Math.random() * 2 - 1;
     }
 
-    // Outside blizzard wind
     const windSrc = this.ctx.createBufferSource();
     windSrc.buffer = buf;
     windSrc.loop = true;
@@ -57,13 +55,12 @@ export class BirdAudio {
     windSrc.start();
     this.windGain = windGain;
 
-    // Warm indoor grocery hum
     const storeSrc = this.ctx.createBufferSource();
     storeSrc.buffer = buf;
     storeSrc.loop = true;
     const storeFilter = this.ctx.createBiquadFilter();
     storeFilter.type = 'lowpass';
-    storeFilter.frequency.value = 180;
+    storeFilter.frequency.value = 175;
     const storeGain = this.ctx.createGain();
     storeGain.gain.value = this.muted ? 0 : 0.022;
     storeSrc.connect(storeFilter).connect(storeGain).connect(this.ctx.destination);
@@ -71,7 +68,7 @@ export class BirdAudio {
     this.storeGain = storeGain;
   }
 
-  public setEnvironment(isOutside: boolean, doorOpenAmount: number): void {
+  public setEnvironment(isOutside: boolean, doorOpenAmount: number, inThermal = false): void {
     if (!this.ctx || !this.windGain || !this.storeGain) return;
     const now = this.ctx.currentTime;
     if (this.muted) {
@@ -79,10 +76,10 @@ export class BirdAudio {
       this.storeGain.gain.setTargetAtTime(0, now, 0.12);
       return;
     }
-    const targetWind = isOutside ? 0.095 : doorOpenAmount * 0.024;
+    const targetWind = isOutside ? 0.095 : inThermal ? 0.055 : doorOpenAmount * 0.024;
     const targetStore = isOutside ? 0.004 : 0.024;
-    this.windGain.gain.setTargetAtTime(targetWind, now, 0.25);
-    this.storeGain.gain.setTargetAtTime(targetStore, now, 0.25);
+    this.windGain.gain.setTargetAtTime(targetWind, now, 0.22);
+    this.storeGain.gain.setTargetAtTime(targetStore, now, 0.22);
   }
 
   public playFlap(pitch = 1): void {
@@ -92,8 +89,7 @@ export class BirdAudio {
     const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
     const ch = buf.getChannelData(0);
     for (let i = 0; i < len; i++) {
-      const env = Math.sin((i / len) * Math.PI);
-      ch[i] = (Math.random() * 2 - 1) * env;
+      ch[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
     }
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
@@ -116,7 +112,6 @@ export class BirdAudio {
     const g = this.ctx.createGain();
 
     if (species === 'sparrow') {
-      // Bright double-chirp
       osc.type = 'sine';
       osc.frequency.setValueAtTime(2400, now);
       osc.frequency.exponentialRampToValueAtTime(3600, now + 0.06);
@@ -131,7 +126,6 @@ export class BirdAudio {
       osc.start(now);
       osc.stop(now + 0.19);
     } else if (species === 'pigeon') {
-      // Soft warbling coo
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(520, now);
       osc.frequency.linearRampToValueAtTime(640, now + 0.09);
@@ -143,7 +137,6 @@ export class BirdAudio {
       osc.start(now);
       osc.stop(now + 0.29);
     } else if (species === 'crow') {
-      // Raspy resonant caw
       osc.type = 'sawtooth';
       const filter = this.ctx.createBiquadFilter();
       filter.type = 'bandpass';
@@ -158,7 +151,6 @@ export class BirdAudio {
       osc.start(now);
       osc.stop(now + 0.3);
     } else {
-      // Seagull loud squawk
       osc.type = 'sawtooth';
       const filter = this.ctx.createBiquadFilter();
       filter.type = 'bandpass';
@@ -224,6 +216,119 @@ export class BirdAudio {
       osc.connect(g).connect(this.ctx.destination);
       osc.start(t);
       osc.stop(t + 0.26);
+    });
+  }
+
+  public playPaChime(): void {
+    if (this.muted || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    // Classic 3-note supermarket PA intercom chime (G5 -> E5 -> C5)
+    const freqs = [784, 659.25, 523.25];
+    freqs.forEach((f, i) => {
+      if (!this.ctx) return;
+      const t = now + i * 0.16;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.09, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+      osc.connect(g).connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.36);
+    });
+  }
+
+  public playDropLaunch(): void {
+    if (this.muted || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(760, now);
+    osc.frequency.exponentialRampToValueAtTime(240, now + 0.16);
+    g.gain.setValueAtTime(0.09, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc.connect(g).connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.19);
+  }
+
+  public playSplat(directHit = false): void {
+    if (this.muted || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const len = Math.floor(this.ctx.sampleRate * 0.14);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.32));
+    }
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(directHit ? 820 : 520, now);
+    filter.Q.value = 1.6;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(directHit ? 0.2 : 0.12, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    src.connect(filter).connect(g).connect(this.ctx.destination);
+    src.start(now);
+
+    if (directHit) {
+      // Cheeky comic pop!
+      const pop = this.ctx.createOscillator();
+      const pg = this.ctx.createGain();
+      pop.type = 'triangle';
+      pop.frequency.setValueAtTime(340, now);
+      pop.frequency.exponentialRampToValueAtTime(880, now + 0.1);
+      pg.gain.setValueAtTime(0.11, now);
+      pg.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      pop.connect(pg).connect(this.ctx.destination);
+      pop.start(now);
+      pop.stop(now + 0.15);
+    }
+  }
+
+  public playCrash(): void {
+    if (this.muted || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    // Metallic rattling cascade of cans / falling cereal boxes
+    for (let i = 0; i < 6; i++) {
+      const t = now + i * 0.045;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = i % 2 === 0 ? 'square' : 'triangle';
+      osc.frequency.setValueAtTime(320 + ((i * 197) % 740), t);
+      osc.frequency.exponentialRampToValueAtTime(140, t + 0.08);
+      g.gain.setValueAtTime(0.08, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      osc.connect(g).connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.1);
+    }
+  }
+
+  public playTvBlast(): void {
+    if (this.muted || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const notes = [440, 554.37, 659.25, 880, 659.25, 880];
+    notes.forEach((f, idx) => {
+      if (!this.ctx) return;
+      const t = now + idx * 0.07;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 1800;
+      osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.08, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+      osc.connect(lp).connect(g).connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.12);
     });
   }
 

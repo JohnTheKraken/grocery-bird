@@ -1,30 +1,27 @@
 # GROCERY BIRD
 
-**3D third-person supermarket bird survival game** built with Three.js, Vite, TypeScript, and procedural Web Audio.
+**3D third-person Supercenter bird survival & mischief game** built with Three.js, Vite, TypeScript, and procedural Web Audio.
 
 ![Grocery Bird](./grocery-bird.jpg)
 
-## Core Fantasy
+## Core Fantasy (v0.2.0 — Supercenter & Mischief Update)
 
-It’s **-12°C** outside in a howling winter blizzard. Somehow you slipped through the sliding glass doors into **Mega Mart**—a towering, warmly lit supermarket packed with fresh bakery croissants, produce berries, deli cheese, cozy high steel rafters, and warm HVAC ducts.
+It’s **-12°C** outside in a howling winter blizzard. Somehow you slipped through the sliding glass doors into the colossal **`168m × 108m` Mega Supercenter**—an indoor open world packed with 10 distinct departments, soaring `15.6m` steel truss rafters, rising Bakery thermal updrafts, a cruising Floor Zamboni, and plenty of chaos to cause.
 
-Choose your species—**House Sparrow**, **City Pigeon**, **Clever Crow**, or **Bold Seagull**—then soar through the aisles, forage and stash snacks, charm nice shoppers for crumbs, weave a 4-tier hidden shelter nest high in the rafters, and outsmart grumpy shoppers and security guards armed with bird-catcher nets trying to shoo you back out into the cold world.
+Choose **House Sparrow**, **City Pigeon**, **Clever Crow**, or **Bold Seagull**, forage bakery croissants & Pet Aisle gourmet birdseed, charm nice shoppers for crumbs, weave a 4-tier Grand Rafter Sanctuary, check off your **Bird Bucket List**, dive-bomb guards from the air (`[G]`), knock over soda-can pyramids, blast the 4K TV wall, and dodge 5 patrolling security guards trying to net you and shoo you back out into the cold world.
 
 ## Key Features
 
-- **4 Playable Bird Species** with distinct procedural 3D plumage, audio calls, flight agility, stealth, warmth insulation, and special perks:
-  - **House Sparrow** (*Nimble Scavenger*): Tiny hitbox, highest stealth, tight aisle turns.
-  - **City Pigeon** (*Cozy Survivor*): Plump cold-resistant feathers; nice shoppers toss generous snacks.
-  - **Clever Crow** (*Rafter Hoarder*): Largest carry pouch, soaring glide, loud caw (`[Q]`) lures security away.
-  - **Bold Seagull** (*Bakery Bandit*): Fastest swooper; can snatch snacks straight out of shoppers' carts (`[E]`).
-- **Full 3D Supermarket + Freezing Winter Parking Lot**:
-  - **Warm Bakery & Ovens**, **Produce Market** with wooden pergola, **Deli & Cheese Counter**, **4 double-sided Grocery Aisles** with illuminated hanging signs, **Chilled Frozen Foods** aisle, **Floral & Craft Corner**, **Checkout Lanes**, **Upper Steel Rafters & Warm HVAC Ducts**, and **Automatic Sliding Glass Doors** (plus a secret high warm louver vent!) opening out onto a snowy winter lot.
-- **4-Tier Elevated Nest & Shelter Building**:
-  - Haul **Soft Tissue, Butcher Twine, Floral Twigs, Cardboard Strips, Cotton Fluff**, and **Shiny Coins/Foil Stars** up to 6 elevated Shelter Sites to build from a **Scrappy Roost** all the way up to a **Grand Rafter Sanctuary** with food pantry storage, guard concealment, warmth recovery, and night sleeping (`[T]`).
-- **Dynamic Shoppers & Security Guard AI**:
-  - **Nice Shoppers** smile and toss treats when you land nearby or chirp (`[Q]`).
-  - **Mean Shoppers** yell, swat if you get too close, and call Security.
-  - **Security Guards** patrol with flashlights and long bird-catcher nets; if they catch you, they **shoo you straight out the front sliding doors into the freezing blizzard**, forcing you to find your way back inside before your warmth drops to zero!
+- **Colossal Super Walmart–Scale Mega Supercenter (`168m × 108m` interior + Winter Lot)**:
+  - **10 Distinct Biomes**: Warm Bakery & Hearth, Produce Market & Pergola, Deli & Cheese Counter, 6 Center Grocery/Toy Aisles (with hanging bicycles, bouncy-ball cage & pop-up tent), Pet Aisle (Gourmet Birdseed!), Chilled Frozen Tundra, Garden Center Greenhouse Annex (potted trees & moss), Electronics & 4K TV Wall, Grand 8-Lane Checkout Bank, and the **Employees-Only Backroom Warehouse** (towering pallet racks & forklift!).
+  - **Rising Warm Updraft Thermals**: Swirling golden air columns above Bakery ovens, Rotisserie, Center HVAC, and the Greenhouse sunbeam lift you effortlessly to the rafters while restoring stamina.
+  - **Ride-On Floor Zamboni**: Cruises the wide Action Alley boulevards—perch on top to hitch a free ride across the store!
+- **Chaos & Mischief Systems**:
+  - **Aerial Drops (`[G]`)**: Eating snacks fills up to 3 Drop Charges. Dive-bomb Security Guards or Mean Shoppers from above to splat their hats and stun them for 5 seconds!
+  - **Knockable Physics Displays**: Dive through or press `[E]` on 6 Soda-Can Pyramids & 8 Top-Shelf Cereal Stacks to scatter cans/boxes with 3D physics, spill free snacks, and lure Security away.
+  - **4K TV Wall Distraction**: Peck the Electronics Demo Console (`[E]`) to blast loud commercials and pull up to 3 Security Guards clear across the store.
+  - **Live Store PA Intercom Events**: Periodic 3-note chime announcements spawn fresh Bakery croissants, Action Alley spills, and Garden Center shipments.
+  - **Bird Bucket List & Wanted Posters**: Complete 8 mischief challenges for bonus score; causing chaos puts **"WANTED: CROISSANT BANDIT"** posters on the pillars across the store!
 
 ## Controls
 
@@ -32,9 +29,10 @@ Choose your species—**House Sparrow**, **City Pigeon**, **Clever Crow**, or **
 |---|---|
 | `WASD` | Hop on shelves / Steer flight |
 | `Space` | Take off / Flap wings upward |
-| `Shift` | Tuck wings & Dive / Swoop fast |
+| `Shift` | Tuck wings & Dive / Smash displays |
 | `Mouse` / `Arrows` | Look & bank third-person camera |
-| `E` | Eat food / Grab nest material / Build nest / Snatch cart (Seagull) |
+| `E` | Eat / Grab / Build Nest / Blast TV Wall / Tip Display / Snatch Cart |
+| `G` | Aerial Drop Splat (stuns guards & mean shoppers!) |
 | `R` | Carry food in beak / Eat carried snack |
 | `Q` / `Right-Click` | Chirp (charm nice shoppers) or Caw (lure guards) |
 | `T` / `F` (at Nest) | Sleep until morning / Eat from nest food stash |
@@ -45,6 +43,6 @@ Choose your species—**House Sparrow**, **City Pigeon**, **Clever Crow**, or **
 ```bash
 npm install
 npm run dev      # Starts dev server on http://localhost:5182
-npm test         # Runs Vitest survival simulation tests
+npm test         # Runs Vitest simulation test suite
 npm run build    # Typechecks and builds production bundle
 ```

@@ -40,19 +40,19 @@ export const BIRD_SPECIES: Record<BirdSpeciesId, BirdSpeciesConfig> = {
     title: 'Nimble Scavenger',
     tagline: 'Tiny, stealthy, and agile through tight aisles. Easy to hide in rafters, modest beak pouch.',
     scale: 0.78,
-    maxSpeed: 12.8,
-    flapImpulse: 6.4,
-    glideLift: 0.84,
-    turnRate: 3.4,
+    maxSpeed: 13.8,
+    flapImpulse: 6.8,
+    glideLift: 0.85,
+    turnRate: 3.5,
     maxStamina: 100,
-    staminaDrain: 8.5,
+    staminaDrain: 8.2,
     maxHunger: 100,
-    hungerDrain: 1.05,
+    hungerDrain: 1.0,
     warmthInsulation: 1.05,
     stealthRating: 1.38,
     carryCapacity: 3,
     charmBonus: 1.15,
-    cawDistractRadius: 9,
+    cawDistractRadius: 11,
     canSnatchCarts: false,
     voicePitch: 1.45,
     colors: {
@@ -72,19 +72,19 @@ export const BIRD_SPECIES: Record<BirdSpeciesId, BirdSpeciesConfig> = {
     title: 'Cozy Survivor',
     tagline: 'Plump, warm-feathered charmer. Shoppers love tossing crumbs your way and winter cold bites slower.',
     scale: 1.02,
-    maxSpeed: 12.0,
-    flapImpulse: 6.0,
-    glideLift: 0.82,
-    turnRate: 2.75,
+    maxSpeed: 13.0,
+    flapImpulse: 6.4,
+    glideLift: 0.84,
+    turnRate: 2.85,
     maxStamina: 115,
-    staminaDrain: 8.0,
+    staminaDrain: 7.6,
     maxHunger: 115,
-    hungerDrain: 0.95,
+    hungerDrain: 0.92,
     warmthInsulation: 0.72,
     stealthRating: 1.05,
     carryCapacity: 4,
     charmBonus: 1.55,
-    cawDistractRadius: 11,
+    cawDistractRadius: 14,
     canSnatchCarts: false,
     voicePitch: 0.85,
     colors: {
@@ -104,19 +104,19 @@ export const BIRD_SPECIES: Record<BirdSpeciesId, BirdSpeciesConfig> = {
     title: 'Rafter Hoarder',
     tagline: 'Big carry capacity, soaring glide, and a loud caw that lures security guards away from your nest.',
     scale: 1.15,
-    maxSpeed: 13.4,
-    flapImpulse: 6.6,
-    glideLift: 0.9,
-    turnRate: 2.8,
-    maxStamina: 130,
-    staminaDrain: 7.4,
+    maxSpeed: 14.5,
+    flapImpulse: 7.0,
+    glideLift: 0.91,
+    turnRate: 2.9,
+    maxStamina: 135,
+    staminaDrain: 7.2,
     maxHunger: 110,
-    hungerDrain: 1.12,
+    hungerDrain: 1.08,
     warmthInsulation: 0.88,
     stealthRating: 0.92,
     carryCapacity: 6,
     charmBonus: 0.9,
-    cawDistractRadius: 22,
+    cawDistractRadius: 28,
     canSnatchCarts: false,
     voicePitch: 0.62,
     colors: {
@@ -136,19 +136,19 @@ export const BIRD_SPECIES: Record<BirdSpeciesId, BirdSpeciesConfig> = {
     title: 'Bakery Bandit',
     tagline: 'Fastest swooper with a giant appetite. Can snatch snacks right out of shoppers’ carts—loud and proud!',
     scale: 1.24,
-    maxSpeed: 15.0,
-    flapImpulse: 6.9,
-    glideLift: 0.93,
-    turnRate: 2.55,
-    maxStamina: 125,
-    staminaDrain: 7.8,
+    maxSpeed: 16.2,
+    flapImpulse: 7.2,
+    glideLift: 0.94,
+    turnRate: 2.65,
+    maxStamina: 130,
+    staminaDrain: 7.5,
     maxHunger: 135,
-    hungerDrain: 1.28,
+    hungerDrain: 1.22,
     warmthInsulation: 0.8,
     stealthRating: 0.68,
     carryCapacity: 5,
     charmBonus: 0.85,
-    cawDistractRadius: 18,
+    cawDistractRadius: 22,
     canSnatchCarts: true,
     voicePitch: 1.12,
     colors: {
@@ -174,11 +174,13 @@ export type ItemKind =
   | 'cheese'
   | 'seeds'
   | 'baguette'
+  | 'birdseed_mix'
   | 'tissue'
   | 'twine'
   | 'twig'
   | 'cardboard'
   | 'cotton'
+  | 'moss'
   | 'coin'
   | 'foil_star';
 
@@ -288,6 +290,19 @@ export const ITEM_SPECS: Record<ItemKind, ItemSpec> = {
     color: 0xc9883a,
     accentColor: 0xf5dfb4,
   },
+  birdseed_mix: {
+    kind: 'birdseed_mix',
+    name: 'Gourmet Birdseed',
+    category: 'food',
+    hungerValue: 50,
+    healthValue: 16,
+    warmthValue: 6,
+    nestValue: 0,
+    shinyValue: 0,
+    scoreValue: 75,
+    color: 0xd4a442,
+    accentColor: 0x4b7a3d,
+  },
   tissue: {
     kind: 'tissue',
     name: 'Soft Tissue',
@@ -316,7 +331,7 @@ export const ITEM_SPECS: Record<ItemKind, ItemSpec> = {
   },
   twig: {
     kind: 'twig',
-    name: 'Floral Twig',
+    name: 'Garden Twig',
     category: 'nest',
     hungerValue: 0,
     healthValue: 0,
@@ -326,6 +341,19 @@ export const ITEM_SPECS: Record<ItemKind, ItemSpec> = {
     scoreValue: 35,
     color: 0x6f4a2e,
     accentColor: 0x5c9145,
+  },
+  moss: {
+    kind: 'moss',
+    name: 'Greenhouse Moss',
+    category: 'nest',
+    hungerValue: 0,
+    healthValue: 0,
+    warmthValue: 0,
+    nestValue: 3,
+    shinyValue: 0,
+    scoreValue: 55,
+    color: 0x4c9a4a,
+    accentColor: 0x8bd17c,
   },
   cardboard: {
     kind: 'cardboard',
@@ -446,7 +474,7 @@ export const NEST_TIERS: NestTierSpec[] = [
 ];
 
 export type ShopperMood = 'nice' | 'neutral' | 'mean';
-export type GuardState = 'patrol' | 'investigate' | 'chase' | 'shoo' | 'guard_door';
+export type GuardState = 'patrol' | 'investigate' | 'chase' | 'shoo' | 'guard_door' | 'stunned';
 
 export interface AABB {
   minX: number;
@@ -470,6 +498,16 @@ export interface ThermalZone {
   warmthDelta: number; // per second
 }
 
+export interface UpdraftThermal {
+  name: string;
+  x: number;
+  z: number;
+  radius: number;
+  minY: number;
+  maxY: number;
+  liftStrength: number;
+}
+
 export interface NestSiteData {
   id: string;
   name: string;
@@ -484,6 +522,36 @@ export interface NestSiteData {
   compromised: boolean;
 }
 
+export type BucketTaskId =
+  | 'splat_target'
+  | 'knock_display'
+  | 'ride_thermal'
+  | 'blast_tv'
+  | 'charm_shopper'
+  | 'visit_backroom'
+  | 'ride_zamboni'
+  | 'build_cozy_nest';
+
+export interface BucketTask {
+  id: BucketTaskId;
+  label: string;
+  done: boolean;
+  reward: number;
+}
+
+export function createInitialBucketList(): BucketTask[] {
+  return [
+    { id: 'splat_target', label: 'Aerial-splat [G] a guard or mean shopper', done: false, reward: 250 },
+    { id: 'knock_display', label: 'Knock over a soda pyramid or cereal stack', done: false, reward: 200 },
+    { id: 'ride_thermal', label: 'Ride a warm Bakery or HVAC thermal updraft', done: false, reward: 150 },
+    { id: 'blast_tv', label: 'Blast the Electronics TV wall [E] to lure guards', done: false, reward: 220 },
+    { id: 'charm_shopper', label: 'Charm [Q] a nice shopper into tossing food', done: false, reward: 180 },
+    { id: 'visit_backroom', label: 'Sneak into the Employees-Only Backroom', done: false, reward: 240 },
+    { id: 'ride_zamboni', label: 'Perch and hitch a ride on the Floor Zamboni', done: false, reward: 260 },
+    { id: 'build_cozy_nest', label: 'Build a Tier 2+ Cozy Woven Nest', done: false, reward: 300 },
+  ];
+}
+
 export interface SurvivalState {
   hunger: number;
   maxHunger: number;
@@ -492,10 +560,18 @@ export interface SurvivalState {
   maxStamina: number;
   health: number;
   alert: number; // 0..100 store security alert
+  dropCharges: number; // 0..3 aerial drop mischief charges
+  maxDropCharges: number;
+  mischiefPoints: number;
+  wantedLevel: number; // 0..3 triggers Wanted Posters in store
+  splatsLanded: number;
+  displaysKnocked: number;
   score: number;
   day: number;
   timeOfDay: number; // 0..24 hours (starts at 9.0 = 9:00 AM)
   isOutside: boolean;
+  inThermal: boolean;
+  ridingZamboni: boolean;
   zoneName: string;
   ambientTempC: number;
   timesShooed: number;
@@ -514,7 +590,7 @@ export interface CarryItem {
 export interface RadarBlip {
   x: number;
   z: number;
-  kind: 'guard' | 'nice' | 'mean' | 'nest' | 'food' | 'material' | 'shiny' | 'door';
+  kind: 'guard' | 'nice' | 'mean' | 'nest' | 'food' | 'material' | 'shiny' | 'door' | 'zamboni' | 'thermal' | 'tv';
   alert?: boolean;
 }
 
@@ -528,8 +604,9 @@ export interface HudSnapshot {
   carryCap: number;
   contextPrompt: string;
   secondaryPrompt: string;
-  activeSpeech: { speaker: string; text: string; tone: 'nice' | 'mean' | 'guard' | 'system' } | null;
+  activeSpeech: { speaker: string; text: string; tone: 'nice' | 'mean' | 'guard' | 'system' | 'pa' } | null;
   activeNest: NestSiteData | null;
+  bucketList: BucketTask[];
   blips: RadarBlip[];
   birdX: number;
   birdZ: number;

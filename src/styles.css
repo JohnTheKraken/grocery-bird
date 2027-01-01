@@ -67,15 +67,16 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  width: 236px;
+  width: 248px;
 }
 
 .vitals-card,
 .alert-card,
 .zone-pill,
 .radar-card,
-.beak-card {
-  background: rgba(22, 33, 28, 0.8);
+.beak-card,
+.bucket-card {
+  background: rgba(22, 33, 28, 0.82);
   border: 1px solid rgba(244, 210, 140, 0.24);
   backdrop-filter: blur(10px);
   border-radius: 12px;
@@ -91,9 +92,52 @@ body {
 
 .vital-row {
   display: grid;
-  grid-template-columns: 70px 1fr;
+  grid-template-columns: 72px 1fr;
   align-items: center;
   gap: 8px;
+}
+
+.drop-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.drop-pips {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.drop-pip {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.drop-pip.ready {
+  background: #fefce8;
+  border-color: #facc15;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.55);
+  transform: scale(1.06);
+}
+
+.wanted-badge {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(185, 28, 28, 0.85);
+  color: #fef08a;
+  border: 1px solid rgba(252, 211, 77, 0.5);
 }
 
 .vital-label {
@@ -233,7 +277,7 @@ body {
   line-height: 1.4;
 }
 
-/* Top Right Radar */
+/* Top Right Radar & Bird Bucket List */
 .hud-top-right {
   position: absolute;
   top: 16px;
@@ -242,6 +286,7 @@ body {
   flex-direction: column;
   align-items: flex-end;
   gap: 8px;
+  width: 224px;
 }
 
 .radar-card {
@@ -282,11 +327,17 @@ body {
 .dot-nice {
   background: #4ade80;
 }
-.dot-mean {
-  background: #fb923c;
-}
 .dot-nest {
   background: #fbbf24;
+}
+.dot-zam {
+  background: #facc15;
+  border-radius: 2px;
+}
+
+.right-controls {
+  display: flex;
+  gap: 6px;
 }
 
 .mini-btn {
@@ -295,7 +346,7 @@ body {
   color: #f4ead6;
   border: 1px solid rgba(244, 210, 140, 0.3);
   border-radius: 8px;
-  padding: 6px 12px;
+  padding: 5px 11px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -304,6 +355,53 @@ body {
 
 .mini-btn:hover {
   background: rgba(45, 72, 58, 0.92);
+}
+
+.bucket-card {
+  width: 100%;
+  padding: 9px 11px;
+}
+
+.bucket-header {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: #fde68a;
+  margin-bottom: 6px;
+}
+
+.bucket-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bucket-list li {
+  font-size: 11px;
+  line-height: 1.28;
+  color: #e6dfd1;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.bucket-list li span {
+  color: #f59e0b;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.bucket-list li.done {
+  color: #86efac;
+  text-decoration: line-through;
+  opacity: 0.78;
+}
+
+.bucket-list li.done span {
+  color: #4ade80;
 }
 
 /* Bottom Center Speech & Prompts */
@@ -340,6 +438,10 @@ body {
 .speech-toast.tone-guard {
   border-color: rgba(248, 113, 113, 0.75);
   background: rgba(66, 18, 22, 0.92);
+}
+.speech-toast.tone-pa {
+  border-color: rgba(56, 189, 248, 0.75);
+  background: rgba(15, 42, 68, 0.94);
 }
 
 .speech-speaker {
@@ -385,7 +487,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-width: 360px;
+  max-width: 320px;
 }
 
 .beak-card {
@@ -436,9 +538,9 @@ body {
 .controls-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 10px;
+  gap: 5px 9px;
   font-size: 11px;
-  color: rgba(244, 236, 220, 0.78);
+  color: rgba(244, 236, 220, 0.8);
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
 
@@ -594,16 +696,23 @@ body {
   color: #d6cfc0;
 }
 
-.sp-bars div {
+.sp-bars > div {
   display: grid;
   grid-template-columns: 44px 1fr;
   align-items: center;
   gap: 6px;
 }
 
-.sp-bars i {
-  display: block;
+.sp-track {
   height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.sp-track i {
+  display: block;
+  height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, #e09132, #fcd34d);
 }
@@ -650,7 +759,7 @@ body {
 
 .modal-card {
   width: 100%;
-  max-width: 560px;
+  max-width: 580px;
   background: rgba(21, 31, 27, 0.94);
   border: 1px solid rgba(244, 200, 118, 0.38);
   border-radius: 18px;
